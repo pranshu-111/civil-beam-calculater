@@ -15,5 +15,4 @@ You need a C compiler like `gcc` installed on your system.
 ### Compilation & Execution
 1. Clone the repository:
    ```bash
-   git clone [https://github.com/YOUR_USERNAME/civil-beam-calculator.git](https://github.com/YOUR_USERNAME/civil-beam-calculator.git)
-   cd civil-beam-calculator
+   git clone [https://github.com/pranshu-111/civil-beam-calculater.git](https://github.com/pranshu-111/civil-beam-calculater.git)
