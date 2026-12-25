@@ -3,10 +3,10 @@
 
 
 typedef struct {
-    double length;      /
-    double width;       
-    double depth;       
-    double point_load;  
+    double length;      /* Span length L (meters) */
+    double width;       /* Cross-section width b (mm) */
+    double depth;       /* Cross-section depth d (mm) */
+    double point_load;  /* Central point load P (kN) */
 } Beam;
 
 void calculate_beam_stress(Beam b) {
