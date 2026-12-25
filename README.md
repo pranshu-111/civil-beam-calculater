@@ -1,67 +1,78 @@
-# Simply Supported Beam Stress Calculator
+# Simply Supported Beam Stress & SFD/BMD Toolkit
 
-A lightweight command-line tool written in **C** to calculate the maximum bending moment, section modulus, and maximum bending stress for a simply supported rectangular beam subjected to a central point load.
+A civil engineering CLI & plotting toolkit built across **Semester 1 & Semester 2 (Mechanics of Solids)** at GEC Modasa (GTU).
+
+- **v1 (`main.c`)** — Lightweight C CLI for a simply supported rectangular beam with a central point load (`M = PL/4`, `Z = bd²/6`, `σ = M/Z`).
+- **v2 (`v2/beam_v2.c`)** — Upgraded C analyzer supporting **eccentric point loads (`P` at `a`)**, **full-span UDL (`w`)**, and **combined loading (`P + w`)**, with support reactions, equilibrium check, exact `M_max`, bending stress, and a 10-segment `V(x)` / `M(x)` station table.
+- **v2 Plotter (`v2/beam_plots.py`)** — Python (`numpy` + `matplotlib`) script that generates clean, dark-themed **Shear Force (SFD)** & **Bending Moment (BMD)** diagrams ready for lab reports or LinkedIn posts.
 
 ---
 
-## Formulas Used
+## Core Formulas & Sign Convention
 
-| Quantity | Formula | Units |
-| :--- | :--- | :--- |
-| **Maximum Bending Moment (`M`)** | `M = (P × L) / 4` | `kN·m` (converted to `N·mm` via `× 10⁶`) |
-| **Section Modulus (`Z`)** | `Z = (b × d²) / 6` | `mm³` |
-| **Maximum Bending Stress (`σ`)** | `σ = M / Z` | `MPa` (`N/mm²`) |
+- **Support Reactions:**
+  - `R_A = P × (L − a) / L + (w × L) / 2`
+  - `R_B = P × a / L + (w × L) / 2`
+- **Shear Force `V(x)`** *(positive upward on left)*:
+  - `0 ≤ x < a`: `V(x) = R_A − w × x`
+  - `a ≤ x ≤ L`: `V(x) = R_A − w × x − P`
+- **Bending Moment `M(x)`** *(positive sagging)*:
+  - `0 ≤ x ≤ a`: `M(x) = R_A × x − ½ w x²`
+  - `a < x ≤ L`: `M(x) = R_A × x − ½ w x² − P × (x − a)`
+- **Section Modulus & Bending Stress:**
+  - `Z = (b × d²) / 6` (`mm³`), `σ_max = (|M_max| × 10⁶) / Z` (`MPa`)
 
-*Assumptions: Simply supported beam, uniform rectangular cross-section, central point load, linear elastic homogeneous material, self-weight neglected.*
+*Assumptions: Simply supported beam, uniform rectangular cross-section, linear elastic homogeneous material, self-weight neglected.*
 
 ---
 
 ## Getting Started
 
-### Prerequisites
+### 1. Clone the repository
+```bash
+git clone https://github.com/pranshu-111/civil-beam-calculater.git
+cd civil-beam-calculater
+```
 
-You need a C compiler such as `gcc` installed on your system.
+### 2. Run v1 (Central Point Load — C)
+```bash
+gcc -Wall -Wextra -o beam_v1 main.c
+./beam_v1
+```
 
-### Clone, Compile & Run
+### 3. Run v2 (Combined Point Load + UDL — C)
+```bash
+gcc -Wall -Wextra -o beam_v2 v2/beam_v2.c -lm
+./beam_v2
+```
+*(On Windows PowerShell / CMD, run `.\beam_v2.exe`.)*
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/pranshu-111/civil-beam-calculater.git
-   cd civil-beam-calculater
-   ```
-
-2. Compile `main.c`:
-   ```bash
-   gcc -Wall -Wextra -o beam_calc main.c
-   ```
-
-3. Run the program:
-   ```bash
-   ./beam_calc
-   ```
-   *(On Windows PowerShell / CMD, run `.\beam_calc.exe`.)*
-
----
-
-## Worked Example (Hand Verification)
-
-**Inputs:**
-- Span length `L` = `4.0 m`
-- Width `b` = `200 mm`
-- Depth `d` = `400 mm`
-- Central point load `P` = `40 kN`
-
-**Expected Results:**
-- `M = (40 × 4.0) / 4 = 40.00 kN·m` (`40,000,000 N·mm`)
-- `Z = (200 × 400²) / 6 = 5,333,333.33 mm³`
-- `σ = 40,000,000 / 5,333,333.33 = 7.50 MPa (N/mm²)`
+### 4. Generate SFD & BMD Plots (Python)
+```bash
+pip install numpy matplotlib
+python v2/beam_plots.py --L 6 --b 230 --d 450 --P 30 --a 2 --w 10 --save sfd_bmd.png
+```
 
 ---
 
-## Roadmap — v2 (Semester 2 · Mechanics of Solids)
+## Worked Verification Example (v2)
 
-- [ ] Support **eccentric point load** (at distance `a` from left support)
-- [ ] Support **uniformly distributed load (UDL)** and combined loads
-- [ ] Add **support reactions** (`R_A`, `R_B`) and **maximum shear force** (`V_max`)
-- [ ] Pair with a **Python (`matplotlib`) script** to plot SFD & BMD diagrams
-- [ ] Add unit checks and CSV export for lab/assignment reports
+**Inputs:** `L = 6.0 m`, `b = 230 mm`, `d = 450 mm`, `P = 30 kN` at `a = 2.0 m`, `w = 10 kN/m`
+
+**Hand Calculation vs. Code:**
+- `R_A = 30 × (4 / 6) + (10 × 6) / 2 = 20 + 30 = 50.00 kN`
+- `R_B = 30 × (2 / 6) + (10 × 6) / 2 = 10 + 30 = 40.00 kN` (`R_A + R_B = 90.00 kN` ✓)
+- At `x = 2.0 m`: `V(2⁻) = +30.00 kN`, `V(2⁺) = 0.00 kN` → shear crosses zero at `x = 2.0 m`
+- `M_max = 50 × 2 − 0.5 × 10 × 2² = 80.00 kN·m`
+- `Z = (230 × 450²) / 6 = 7,762,500.00 mm³`
+- `σ_max = 80,000,000 / 7,762,500 = 10.31 MPa (N/mm²)`
+
+---
+
+## Roadmap
+
+- [x] v1: Central point load bending stress CLI (`main.c`)
+- [x] v2: Eccentric point load, UDL, combined loads & reactions (`v2/beam_v2.c`)
+- [x] v2: Python SFD & BMD diagram plotter (`v2/beam_plots.py`)
+- [ ] Add cantilever & overhanging beam modes
+- [ ] Add deflection calculation (`EI` input) & CSV station export
