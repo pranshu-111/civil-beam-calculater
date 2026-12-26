@@ -1,8 +1,13 @@
 # Beam Stress, SFD/BMD & Deflection Toolkit
 
 [![Beam Toolkit CI](https://github.com/pranshu-111/civil-beam-calculater/actions/workflows/ci.yml/badge.svg)](https://github.com/pranshu-111/civil-beam-calculater/actions/workflows/ci.yml)
+[![Live Web App](https://img.shields.io/badge/Live%20Web%20App-beam--analyzer.pages.dev-e8c468?style=flat)](https://beam-analyzer.pages.dev)
 
-A civil engineering CLI & plotting toolkit built across **Semester 1 & Semester 2 (Mechanics of Solids)** at **GEC Modasa (GTU)**.
+**Try it live in your browser (no install needed):** https://beam-analyzer.pages.dev
+
+A civil engineering CLI, plotter & **interactive web app** built across **Semester 1 & Semester 2 (Mechanics of Solids)** at **GEC Modasa (GTU)**.
+
+- **Web App (`web/index.html`)** — Live interactive Simply Supported & Cantilever beam calculator with real-time sliders, free-body schematic, hover-probe SFD/BMD/deflection diagrams, 5 textbook presets, CSV export, and shareable links.
 
 - **v1 (`main.c`)** — Lightweight C CLI for a simply supported rectangular beam with a central point load (`M = PL/4`, `Z = bd²/6`, `σ = M/Z`).
 - **v2 (`v2/beam_v2.c`)** — Full **Simply Supported & Cantilever** analyzer in C supporting eccentric point load (`P` at `a`), full-span UDL (`w`), combined loading (`P + w`), exact `M_max`, bending stress, **elastic deflection `δ(x)`** (optional `EI`), 10-segment station table, and **CSV export (`beam_stations.csv`)**.
