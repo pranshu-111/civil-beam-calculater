@@ -1,28 +1,39 @@
-# Simply Supported Beam Stress & SFD/BMD Toolkit
+# Beam Stress, SFD/BMD & Deflection Toolkit
 
-A civil engineering CLI & plotting toolkit built across **Semester 1 & Semester 2 (Mechanics of Solids)** at GEC Modasa (GTU).
+[![Beam Toolkit CI](https://github.com/pranshu-111/civil-beam-calculater/actions/workflows/ci.yml/badge.svg)](https://github.com/pranshu-111/civil-beam-calculater/actions/workflows/ci.yml)
+
+A civil engineering CLI & plotting toolkit built across **Semester 1 & Semester 2 (Mechanics of Solids)** at **GEC Modasa (GTU)**.
 
 - **v1 (`main.c`)** — Lightweight C CLI for a simply supported rectangular beam with a central point load (`M = PL/4`, `Z = bd²/6`, `σ = M/Z`).
-- **v2 (`v2/beam_v2.c`)** — Upgraded C analyzer supporting **eccentric point loads (`P` at `a`)**, **full-span UDL (`w`)**, and **combined loading (`P + w`)**, with support reactions, equilibrium check, exact `M_max`, bending stress, and a 10-segment `V(x)` / `M(x)` station table.
-- **v2 Plotter (`v2/beam_plots.py`)** — Python (`numpy` + `matplotlib`) script that generates clean, dark-themed **Shear Force (SFD)** & **Bending Moment (BMD)** diagrams ready for lab reports or LinkedIn posts.
+- **v2 (`v2/beam_v2.c`)** — Full **Simply Supported & Cantilever** analyzer in C supporting eccentric point load (`P` at `a`), full-span UDL (`w`), combined loading (`P + w`), exact `M_max`, bending stress, **elastic deflection `δ(x)`** (optional `EI`), 10-segment station table, and **CSV export (`beam_stations.csv`)**.
+- **v2 Plotter (`v2/beam_plots.py`)** — Python (`numpy` + `matplotlib`) script that plots **Shear Force (SFD)**, **Bending Moment (BMD)**, and **Deflection** diagrams, with optional PNG & CSV export.
+- **Verification (`v2/test_beam_v2.py` + GitHub Actions CI)** — Automatically compiles both C programs with `-Wall -Wextra -Werror`, smoke-tests the binaries, and validates **5 closed-form textbook beam cases** on every push.
+
+---
+
+## Visual Examples (Verified v2 Outputs)
+
+### Simply Supported Beam (`L = 6 m`, `P = 30 kN @ 2 m`, `w = 10 kN/m`, `EI = 25,000 kN·m²`)
+![Simply Supported Beam SFD, BMD and Deflection](v2/example_ss_sfd_bmd.svg)
+
+### Cantilever Beam (`L = 4 m`, `P = 20 kN @ 3 m`, `w = 8 kN/m`, `EI = 25,000 kN·m²`)
+![Cantilever Beam SFD, BMD and Deflection](v2/example_cantilever_sfd_bmd.svg)
 
 ---
 
 ## Core Formulas & Sign Convention
 
-- **Support Reactions:**
-  - `R_A = P × (L − a) / L + (w × L) / 2`
-  - `R_B = P × a / L + (w × L) / 2`
-- **Shear Force `V(x)`** *(positive upward on left)*:
-  - `0 ≤ x < a`: `V(x) = R_A − w × x`
-  - `a ≤ x ≤ L`: `V(x) = R_A − w × x − P`
-- **Bending Moment `M(x)`** *(positive sagging)*:
-  - `0 ≤ x ≤ a`: `M(x) = R_A × x − ½ w x²`
-  - `a < x ≤ L`: `M(x) = R_A × x − ½ w x² − P × (x − a)`
+- **Shear Force `V(x)`** *(positive upward on left)* · **Bending Moment `M(x)`** *(positive sagging)* · **Deflection `δ(x)`** *(positive downward)*
+- **Simply Supported:**
+  - `R_A = P(L − a)/L + wL/2`, `R_B = P·a/L + wL/2`
+  - `δ_w(x) = (wx / 24EI)(L³ − 2Lx² + x³)` + eccentric point-load superposition
+- **Cantilever (fixed at `x = 0`):**
+  - `R_A = P + wL`, `M_A = −(P·a + wL²/2)`
+  - `δ_w(x) = (wx² / 24EI)(6L² − 4Lx + x²)` + point-load superposition
 - **Section Modulus & Bending Stress:**
   - `Z = (b × d²) / 6` (`mm³`), `σ_max = (|M_max| × 10⁶) / Z` (`MPa`)
 
-*Assumptions: Simply supported beam, uniform rectangular cross-section, linear elastic homogeneous material, self-weight neglected.*
+*Assumptions: Uniform rectangular cross-section, linear elastic homogeneous material, small deflections, self-weight neglected.*
 
 ---
 
@@ -40,39 +51,46 @@ gcc -Wall -Wextra -o beam_v1 main.c
 ./beam_v1
 ```
 
-### 3. Run v2 (Combined Point Load + UDL — C)
+### 3. Run v2 (Simply Supported & Cantilever | P + UDL + Deflection + CSV — C)
 ```bash
 gcc -Wall -Wextra -o beam_v2 v2/beam_v2.c -lm
 ./beam_v2
 ```
 *(On Windows PowerShell / CMD, run `.\beam_v2.exe`.)*
 
-### 4. Generate SFD & BMD Plots (Python)
+### 4. Generate SFD, BMD & Deflection Plots (Python)
 ```bash
 pip install numpy matplotlib
-python v2/beam_plots.py --L 6 --b 230 --d 450 --P 30 --a 2 --w 10 --save sfd_bmd.png
+
+# Simply supported example (PNG + CSV)
+python v2/beam_plots.py --type ss --L 6 --b 230 --d 450 --P 30 --a 2 --w 10 --EI 25000 --csv ss_stations.csv --save ss_sfd_bmd.png
+
+# Cantilever example
+python v2/beam_plots.py --type cantilever --L 4 --b 250 --d 450 --P 20 --a 3 --w 8 --EI 25000 --save cant_sfd_bmd.png
+```
+
+### 5. Run Verification Tests
+```bash
+PYTHONPATH=v2 python v2/test_beam_v2.py
 ```
 
 ---
 
-## Worked Verification Example (v2)
+## Worked Verification Examples
 
-**Inputs:** `L = 6.0 m`, `b = 230 mm`, `d = 450 mm`, `P = 30 kN` at `a = 2.0 m`, `w = 10 kN/m`
-
-**Hand Calculation vs. Code:**
-- `R_A = 30 × (4 / 6) + (10 × 6) / 2 = 20 + 30 = 50.00 kN`
-- `R_B = 30 × (2 / 6) + (10 × 6) / 2 = 10 + 30 = 40.00 kN` (`R_A + R_B = 90.00 kN` ✓)
-- At `x = 2.0 m`: `V(2⁻) = +30.00 kN`, `V(2⁺) = 0.00 kN` → shear crosses zero at `x = 2.0 m`
-- `M_max = 50 × 2 − 0.5 × 10 × 2² = 80.00 kN·m`
-- `Z = (230 × 450²) / 6 = 7,762,500.00 mm³`
-- `σ_max = 80,000,000 / 7,762,500 = 10.31 MPa (N/mm²)`
+| Case | Inputs | Key Results |
+| :--- | :--- | :--- |
+| **Simply Supported** | `L=6 m`, `b=230 mm`, `d=450 mm`, `P=30 kN @ 2 m`, `w=10 kN/m`, `EI=25,000 kN·m²` | `R_A = 50.00 kN`, `R_B = 40.00 kN`, `M_max = 80.00 kN·m @ 2.00 m`, `σ_max = 10.31 MPa`, `δ_max = 11.37 mm @ 2.88 m` |
+| **Cantilever** | `L=4 m`, `b=250 mm`, `d=450 mm`, `P=20 kN @ 3 m`, `w=8 kN/m`, `EI=25,000 kN·m²` | `R_A = 52.00 kN`, `M_A = −124.00 kN·m`, `σ_max = 14.70 MPa`, `δ_max = 21.04 mm @ 4.00 m` |
 
 ---
 
 ## Roadmap
 
 - [x] v1: Central point load bending stress CLI (`main.c`)
-- [x] v2: Eccentric point load, UDL, combined loads & reactions (`v2/beam_v2.c`)
-- [x] v2: Python SFD & BMD diagram plotter (`v2/beam_plots.py`)
-- [ ] Add cantilever & overhanging beam modes
-- [ ] Add deflection calculation (`EI` input) & CSV station export
+- [x] v2: Simply supported eccentric point load, UDL, combined loads & reactions
+- [x] v2: Cantilever beam mode (fixed at `x = 0`)
+- [x] v2: Elastic deflection (`EI` input) & CSV station export for Excel
+- [x] v2: Python SFD, BMD & deflection plotter + SVG sample outputs
+- [x] v2: Textbook verification tests & GitHub Actions CI
+- [ ] v3: Overhanging & propped cantilever beams + I-section / T-section properties
