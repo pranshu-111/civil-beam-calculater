@@ -257,8 +257,11 @@
 
     .metrics {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+    }
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .metric {
       background: rgba(5, 9, 20, 0.65);
@@ -429,8 +432,8 @@
             <div class="metric cyan"><div class="lbl" id="lbl-rb">Reaction R_B</div><div class="val" id="m-rb">—</div><div class="sub" id="m-rb-sub">Right support</div></div>
             <div class="metric"><div class="lbl">Max Shear |V|</div><div class="val" id="m-vmax">—</div><div class="sub">Peak shear force</div></div>
             <div class="metric gold"><div class="lbl">Max Moment M</div><div class="val" id="m-mmax">—</div><div class="sub" id="m-xmax">at x = —</div></div>
-            <div class="metric gold"><div class="lbl">Bending Stress &sigma;</div><div class="val" id="m-sigma">—</div><div class="sub" id="m-z">Z = —</div></div>
-            <div class="metric emerald"><div class="lbl">Max Deflection &delta;</div><div class="val" id="m-dmax">—</div><div class="sub" id="m-xdmax">at x = —</div></div>
+            <div class="metric gold"><div class="lbl">Bending Stress <span style="text-transform:none;">&sigma;</span></div><div class="val" id="m-sigma">—</div><div class="sub" id="m-z">Z = —</div></div>
+            <div class="metric emerald"><div class="lbl">Max Deflection <span style="text-transform:none;">&delta;</span></div><div class="val" id="m-dmax">—</div><div class="sub" id="m-xdmax">at x = —</div></div>
           </div>
 
           <div class="card">
@@ -456,7 +459,7 @@
                     <th>V left (kN)</th>
                     <th>V right (kN)</th>
                     <th>M (kN&middot;m)</th>
-                    <th>&delta; (mm)</th>
+                    <th><span style="text-transform:none;">&delta;</span> (mm)</th>
                   </tr>
                 </thead>
                 <tbody id="station-tbody"></tbody>
