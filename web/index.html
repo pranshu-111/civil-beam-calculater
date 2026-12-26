@@ -10,36 +10,42 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #050914;
-      --panel: #0b1630;
-      --panel-soft: #0f1f42;
-      --border: rgba(232, 196, 104, 0.2);
-      --border-strong: rgba(232, 196, 104, 0.48);
-      --gold: #e8c468;
-      --gold-soft: #f6df9b;
-      --cyan: #7dd3fc;
-      --coral: #f87171;
-      --emerald: #6ee7b7;
-      --ivory: #f4f0e6;
-      --muted: rgba(244, 240, 230, 0.68);
+      --bg: #faf6f0;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-soft: #f5f0e8;
+      --border: rgba(130, 122, 110, 0.22);
+      --border-strong: rgba(92, 141, 120, 0.48);
+      --sage: #5c8d78;
+      --sage-soft: #dcebe3;
+      --peach: #c97f61;
+      --peach-soft: #f7dfd3;
+      --sky: #5b93b5;
+      --sky-soft: #d7e8f3;
+      --lavender: #8c82ad;
+      --lavender-soft: #e9e5f3;
+      --ink: #2c3036;
+      --muted: #686d75;
+      --grid: rgba(110, 126, 118, 0.09);
+      --shadow: 0 12px 32px -14px rgba(84, 72, 58, 0.14), 0 2px 6px rgba(84, 72, 58, 0.04);
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       background:
-        radial-gradient(ellipse at 15% 0%, rgba(23, 52, 104, 0.45), transparent 55%),
-        radial-gradient(ellipse at 90% 100%, rgba(232, 196, 104, 0.08), transparent 45%),
+        radial-gradient(ellipse at 10% 0%, #eaf2ed 0%, transparent 52%),
+        radial-gradient(ellipse at 92% 12%, #f9ebe2 0%, transparent 48%),
+        radial-gradient(ellipse at 70% 96%, #e9eef6 0%, transparent 50%),
         var(--bg);
-      color: var(--ivory);
+      color: var(--ink);
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
     }
 
     .grid-bg {
       background-image:
-        linear-gradient(to right, rgba(125, 211, 252, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(125, 211, 252, 0.04) 1px, transparent 1px);
+        linear-gradient(to right, var(--grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
       background-size: 28px 28px;
       min-height: 100vh;
     }
@@ -64,22 +70,23 @@
     .eyebrow {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--sage);
       margin: 0 0 6px;
     }
 
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-size: clamp(2.1rem, 4.2vw, 3rem);
       font-weight: 600;
       margin: 0;
       line-height: 1.05;
+      color: var(--ink);
     }
 
     h1 em {
-      color: var(--gold-soft);
+      color: var(--peach);
       font-style: italic;
       font-weight: 500;
     }
@@ -93,16 +100,17 @@
     .chip-link {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      color: var(--ivory);
+      color: var(--ink);
       text-decoration: none;
       padding: 8px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(11, 22, 48, 0.78);
-      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 2px 8px rgba(84, 72, 58, 0.06);
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
     }
-    .chip-link:hover { border-color: var(--gold-soft); color: var(--gold-soft); transform: translateY(-1px); }
-    .chip-link.primary { background: rgba(232, 196, 104, 0.14); border-color: var(--border-strong); color: var(--gold-soft); }
+    .chip-link:hover { border-color: var(--peach); background: #fff; transform: translateY(-1px); }
+    .chip-link.primary { background: var(--sage-soft); border-color: var(--border-strong); color: #365f4e; }
 
     .layout {
       display: grid;
@@ -116,10 +124,11 @@
     }
 
     .card {
-      background: linear-gradient(155deg, rgba(12, 24, 52, 0.86), rgba(6, 12, 28, 0.92));
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 20px;
+      box-shadow: var(--shadow);
       backdrop-filter: blur(12px);
     }
 
@@ -130,8 +139,8 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
       text-transform: uppercase;
-      letter-spacing: 0.2em;
-      color: var(--cyan);
+      letter-spacing: 0.18em;
+      color: var(--sage);
       margin: 0 0 12px;
     }
 
@@ -140,24 +149,29 @@
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 16px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
     }
 
     .seg-btn {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 12.5px;
       font-weight: 500;
-      padding: 10px 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(5, 9, 20, 0.65);
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
       cursor: pointer;
       transition: all 0.2s;
     }
     .seg-btn.active {
-      background: linear-gradient(135deg, #e0b34c, #f6df9b);
-      color: #050914;
-      border-color: var(--gold-soft);
+      background: #fff;
+      color: #365f4e;
+      border-color: rgba(92, 141, 120, 0.35);
+      box-shadow: 0 3px 10px rgba(84, 72, 58, 0.1);
       font-weight: 600;
     }
 
@@ -169,44 +183,46 @@
       margin-bottom: 5px;
       gap: 8px;
     }
-    .field-head label { font-size: 12.5px; color: var(--ivory); font-weight: 500; }
+    .field-head label { font-size: 12.5px; color: var(--ink); font-weight: 500; }
     .field-head input[type="number"] {
       width: 92px;
-      background: rgba(5, 9, 20, 0.85);
+      background: #fbf9f5;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--gold-soft);
+      border-radius: 9px;
+      color: #365f4e;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
+      font-weight: 500;
       padding: 4px 8px;
       text-align: right;
     }
-    .field-head input[type="number"]:focus { outline: none; border-color: var(--gold-soft); }
+    .field-head input[type="number"]:focus { outline: none; border-color: var(--sage); background: #fff; }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(232, 196, 104, 0.48), rgba(125, 211, 252, 0.3));
+      background: linear-gradient(90deg, #cfe4d8, #e6dfd4);
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 35%, #fff6d6, #e8c468 70%, #b38325);
-      border: 2px solid #050914;
+      background: #fff;
+      border: 2.5px solid var(--sage);
+      box-shadow: 0 2px 6px rgba(60, 92, 78, 0.25);
       cursor: pointer;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 999px;
-      background: #e8c468;
-      border: 2px solid #050914;
+      background: #fff;
+      border: 2.5px solid var(--sage);
       cursor: pointer;
     }
 
@@ -222,15 +238,15 @@
     .preset-btn {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      padding: 6px 9px;
+      padding: 6px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      background: rgba(125, 211, 252, 0.08);
-      color: var(--cyan);
+      border: 1px solid rgba(91, 147, 181, 0.28);
+      background: var(--sky-soft);
+      color: #365f7a;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .preset-btn:hover { background: rgba(125, 211, 252, 0.2); border-color: var(--cyan); }
+    .preset-btn:hover { background: #c5dfee; border-color: var(--sky); }
 
     .actions {
       display: grid;
@@ -241,17 +257,18 @@
     .action-btn {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
+      font-weight: 500;
       padding: 10px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: rgba(232, 196, 104, 0.14);
-      color: var(--gold-soft);
+      border-radius: 11px;
+      border: 1px solid rgba(92, 141, 120, 0.35);
+      background: var(--sage-soft);
+      color: #2f5546;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .action-btn:hover { background: var(--gold); color: #050914; }
-    .action-btn.secondary { border-color: var(--border); background: rgba(5, 9, 20, 0.7); color: var(--ivory); }
-    .action-btn.secondary:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(125, 211, 252, 0.08); }
+    .action-btn:hover { background: var(--sage); color: #fff; }
+    .action-btn.secondary { border-color: var(--border); background: var(--panel-soft); color: var(--ink); }
+    .action-btn.secondary:hover { border-color: var(--peach); color: #8c4d35; background: var(--peach-soft); }
 
     .main-col { display: flex; flex-direction: column; gap: 16px; }
 
@@ -264,15 +281,16 @@
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .metric {
-      background: rgba(5, 9, 20, 0.65);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 13px 15px;
+      box-shadow: 0 4px 14px -8px rgba(84, 72, 58, 0.12);
     }
     .metric .lbl {
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
-      letter-spacing: 0.15em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--muted);
     }
@@ -281,17 +299,20 @@
       font-size: 18px;
       font-weight: 600;
       margin-top: 4px;
-      color: var(--ivory);
+      color: var(--ink);
     }
     .metric .sub {
       font-family: 'JetBrains Mono', monospace;
       font-size: 10px;
-      color: var(--cyan);
+      color: var(--muted);
       margin-top: 2px;
     }
-    .metric.gold .val { color: var(--gold-soft); }
-    .metric.cyan .val { color: var(--cyan); }
-    .metric.emerald .val { color: var(--emerald); }
+    .metric.gold { background: linear-gradient(155deg, #fffaf6, var(--peach-soft)); border-color: rgba(201, 127, 97, 0.28); }
+    .metric.gold .val { color: #8e4f37; }
+    .metric.cyan { background: linear-gradient(155deg, #f8fcfe, var(--sky-soft)); border-color: rgba(91, 147, 181, 0.28); }
+    .metric.cyan .val { color: #315e7c; }
+    .metric.emerald { background: linear-gradient(155deg, #f7fbf8, var(--sage-soft)); border-color: rgba(92, 141, 120, 0.3); }
+    .metric.emerald .val { color: #335c4b; }
 
     .probe-bar {
       display: flex;
@@ -304,10 +325,10 @@
       color: var(--muted);
       padding: 10px 14px;
       border-radius: 12px;
-      background: rgba(5, 9, 20, 0.6);
-      border: 1px solid rgba(125, 211, 252, 0.2);
+      background: var(--panel-soft);
+      border: 1px solid var(--border);
     }
-    .probe-bar strong { color: var(--ivory); }
+    .probe-bar strong { color: var(--ink); }
 
     svg.plot { width: 100%; height: auto; display: block; }
 
@@ -319,13 +340,14 @@
       font-size: 11.5px;
     }
     th, td {
-      padding: 8px 10px;
+      padding: 9px 10px;
       text-align: right;
-      border-bottom: 1px solid rgba(232, 196, 104, 0.12);
+      border-bottom: 1px solid rgba(130, 122, 110, 0.14);
+      color: var(--ink);
     }
     th:first-child, td:first-child { text-align: left; }
-    th { color: var(--gold); font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; }
-    tr:hover td { background: rgba(125, 211, 252, 0.05); }
+    th { color: #365f4e; font-weight: 600; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; background: #f8f5ef; }
+    tr:hover td { background: #f2f7f4; }
 
     footer {
       margin-top: 28px;
@@ -339,7 +361,7 @@
       font-size: 11px;
       color: var(--muted);
     }
-    footer a { color: var(--gold-soft); text-decoration: none; }
+    footer a { color: #365f4e; text-decoration: none; font-weight: 500; }
     footer a:hover { text-decoration: underline; }
     .note {
       font-size: 11.5px;
@@ -601,53 +623,53 @@
       // UDL arrows
       if (state.w > 0) {
         const n = 14;
-        parts.push(`<line x1="${px}" y1="36" x2="${px + pw}" y2="36" stroke="#7dd3fc" stroke-width="2"/>`);
+        parts.push(`<line x1="${px}" y1="36" x2="${px + pw}" y2="36" stroke="#6aa0c0" stroke-width="2"/>`);
         for (let i = 0; i <= n; i++) {
           const ax = px + (pw * i) / n;
-          parts.push(`<line x1="${ax}" y1="36" x2="${ax}" y2="${by - 10}" stroke="#7dd3fc" stroke-width="1.3"/>`);
-          parts.push(`<polygon points="${ax},${by - 7} ${ax - 3.5},${by - 14} ${ax + 3.5},${by - 14}" fill="#7dd3fc"/>`);
+          parts.push(`<line x1="${ax}" y1="36" x2="${ax}" y2="${by - 10}" stroke="#6aa0c0" stroke-width="1.3"/>`);
+          parts.push(`<polygon points="${ax},${by - 7} ${ax - 3.5},${by - 14} ${ax + 3.5},${by - 14}" fill="#6aa0c0"/>`);
         }
-        parts.push(`<text x="${px + pw / 2}" y="25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7dd3fc">w = ${state.w} kN/m</text>`);
+        parts.push(`<text x="${px + pw / 2}" y="25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#3a6b88">w = ${state.w} kN/m</text>`);
       }
 
       // Beam body
-      parts.push(`<rect x="${px}" y="${by - 6}" width="${pw}" height="12" rx="3" fill="#1b3463" stroke="#e8c468" stroke-width="1.6"/>`);
+      parts.push(`<rect x="${px}" y="${by - 6}" width="${pw}" height="12" rx="4" fill="#efe4d2" stroke="#8a7c69" stroke-width="1.6"/>`);
 
       // Point load arrow
       if (state.P > 0) {
         const ax = xm(state.a);
-        parts.push(`<line x1="${ax}" y1="18" x2="${ax}" y2="${by - 12}" stroke="#f6df9b" stroke-width="3"/>`);
-        parts.push(`<polygon points="${ax},${by - 6} ${ax - 6},${by - 19} ${ax + 6},${by - 19}" fill="#f6df9b"/>`);
-        parts.push(`<text x="${ax}" y="13" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#f6df9b">P = ${state.P} kN @ ${state.a} m</text>`);
+        parts.push(`<line x1="${ax}" y1="18" x2="${ax}" y2="${by - 12}" stroke="#c97f61" stroke-width="3"/>`);
+        parts.push(`<polygon points="${ax},${by - 6} ${ax - 6},${by - 19} ${ax + 6},${by - 19}" fill="#c97f61"/>`);
+        parts.push(`<text x="${ax}" y="13" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#9a563b">P = ${state.P} kN @ ${state.a} m</text>`);
       }
 
       // Supports
       if (state.beamType === 'ss') {
         // Pin at A
-        parts.push(`<polygon points="${px},${by + 6} ${px - 14},${by + 28} ${px + 14},${by + 28}" fill="#0f1f42" stroke="#e8c468" stroke-width="1.5"/>`);
-        parts.push(`<line x1="${px - 20}" y1="${by + 28}" x2="${px + 20}" y2="${by + 28}" stroke="#e8c468" stroke-width="1.5"/>`);
+        parts.push(`<polygon points="${px},${by + 6} ${px - 14},${by + 28} ${px + 14},${by + 28}" fill="#dcebe3" stroke="#5c8d78" stroke-width="1.5"/>`);
+        parts.push(`<line x1="${px - 20}" y1="${by + 28}" x2="${px + 20}" y2="${by + 28}" stroke="#5c8d78" stroke-width="1.5"/>`);
         // Roller at B
         const rx = px + pw;
-        parts.push(`<polygon points="${rx},${by + 6} ${rx - 14},${by + 24} ${rx + 14},${by + 24}" fill="#0f1f42" stroke="#e8c468" stroke-width="1.5"/>`);
-        parts.push(`<circle cx="${rx - 7}" cy="${by + 28}" r="3.5" fill="none" stroke="#e8c468" stroke-width="1.3"/>`);
-        parts.push(`<circle cx="${rx + 7}" cy="${by + 28}" r="3.5" fill="none" stroke="#e8c468" stroke-width="1.3"/>`);
-        parts.push(`<line x1="${rx - 20}" y1="${by + 33}" x2="${rx + 20}" y2="${by + 33}" stroke="#e8c468" stroke-width="1.5"/>`);
-        parts.push(`<text x="${px}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
-        parts.push(`<text x="${rx}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_B = ${res.rb.toFixed(2)} kN &uarr;</text>`);
+        parts.push(`<polygon points="${rx},${by + 6} ${rx - 14},${by + 24} ${rx + 14},${by + 24}" fill="#dcebe3" stroke="#5c8d78" stroke-width="1.5"/>`);
+        parts.push(`<circle cx="${rx - 7}" cy="${by + 28}" r="3.5" fill="#fff" stroke="#5c8d78" stroke-width="1.3"/>`);
+        parts.push(`<circle cx="${rx + 7}" cy="${by + 28}" r="3.5" fill="#fff" stroke="#5c8d78" stroke-width="1.3"/>`);
+        parts.push(`<line x1="${rx - 20}" y1="${by + 33}" x2="${rx + 20}" y2="${by + 33}" stroke="#5c8d78" stroke-width="1.5"/>`);
+        parts.push(`<text x="${px}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#315e4b">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
+        parts.push(`<text x="${rx}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#315e4b">R_B = ${res.rb.toFixed(2)} kN &uarr;</text>`);
       } else {
         // Fixed wall at A
-        parts.push(`<rect x="${px - 18}" y="${by - 34}" width="18" height="68" fill="#162952" stroke="#e8c468" stroke-width="1.5"/>`);
+        parts.push(`<rect x="${px - 18}" y="${by - 34}" width="18" height="68" fill="#dcebe3" stroke="#5c8d78" stroke-width="1.5"/>`);
         for (let i = 0; i < 7; i++) {
           const hy = by - 30 + i * 10;
-          parts.push(`<line x1="${px - 28}" y1="${hy + 6}" x2="${px - 18}" y2="${hy}" stroke="#e8c468" stroke-opacity="0.7" stroke-width="1.2"/>`);
+          parts.push(`<line x1="${px - 28}" y1="${hy + 6}" x2="${px - 18}" y2="${hy}" stroke="#5c8d78" stroke-opacity="0.7" stroke-width="1.2"/>`);
         }
-        parts.push(`<text x="${px + 28}" y="${by + 34}" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
-        parts.push(`<text x="${px + 28}" y="${by + 50}" font-family="JetBrains Mono, monospace" font-size="11" fill="#f6df9b">M_A = ${res.ma.toFixed(2)} kN&middot;m (hogging)</text>`);
+        parts.push(`<text x="${px + 28}" y="${by + 34}" font-family="JetBrains Mono, monospace" font-size="11" fill="#315e4b">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
+        parts.push(`<text x="${px + 28}" y="${by + 50}" font-family="JetBrains Mono, monospace" font-size="11" fill="#9a563b">M_A = ${res.ma.toFixed(2)} kN&middot;m (hogging)</text>`);
       }
 
       // Span dimension
-      parts.push(`<line x1="${px}" y1="${by + 56}" x2="${px + pw}" y2="${by + 56}" stroke="#f4f0e6" stroke-opacity="0.35" stroke-dasharray="3 3"/>`);
-      parts.push(`<text x="${px + pw / 2}" y="${by + 53}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#f4f0e6">L = ${state.L} m</text>`);
+      parts.push(`<line x1="${px}" y1="${by + 56}" x2="${px + pw}" y2="${by + 56}" stroke="#8a7c69" stroke-opacity="0.4" stroke-dasharray="3 3"/>`);
+      parts.push(`<text x="${px + pw / 2}" y="${by + 53}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#595d65">L = ${state.L} m</text>`);
 
       svg.innerHTML = parts.join('');
     }
@@ -661,9 +683,9 @@
       const xm = (x) => px + (x / state.L) * pw;
 
       const panels = [
-        { key: 'v', top: 28, h: 126, label: 'Shear Force Diagram — V(x) (kN)', color: '#7dd3fc', val: (p) => p.v },
-        { key: 'm', top: 192, h: 126, label: 'Bending Moment Diagram — M(x) (kN·m)', color: '#e8c468', val: (p) => p.m },
-        { key: 'd', top: 356, h: 112, label: state.EI > 0 ? 'Elastic Deflection Curve — δ(x) (mm)' : 'Elastic Deflection Curve (set EI > 0 to plot)', color: '#6ee7b7', val: (p) => -p.d },
+        { key: 'v', top: 28, h: 126, label: 'Shear Force Diagram — V(x) (kN)', color: '#5b93b5', fill: '#cfe5f2', bg: '#f6fafd', val: (p) => p.v },
+        { key: 'm', top: 192, h: 126, label: 'Bending Moment Diagram — M(x) (kN·m)', color: '#c97f61', fill: '#f7dfd3', bg: '#fdf8f5', val: (p) => p.m },
+        { key: 'd', top: 356, h: 112, label: state.EI > 0 ? 'Elastic Deflection Curve — δ(x) (mm)' : 'Elastic Deflection Curve (set EI > 0 to plot)', color: '#5c8d78', fill: '#d3eadf', bg: '#f5faf7', val: (p) => -p.d },
       ];
 
       const out = [];
@@ -678,41 +700,41 @@
         const ym = (v) => panel.top + ((hi - v) / (hi - lo)) * panel.h;
         const y0 = ym(0);
 
-        out.push(`<rect x="${px}" y="${panel.top}" width="${pw}" height="${panel.h}" rx="8" fill="#0d1c3d" stroke="#e8c468" stroke-opacity="0.28"/>`);
+        out.push(`<rect x="${px}" y="${panel.top}" width="${pw}" height="${panel.h}" rx="12" fill="${panel.bg}" stroke="rgba(130,122,110,0.22)"/>`);
         for (let i = 1; i < 6; i++) {
           const gx = px + (pw * i) / 6;
-          out.push(`<line x1="${gx}" y1="${panel.top}" x2="${gx}" y2="${panel.top + panel.h}" stroke="#7dd3fc" stroke-opacity="0.11" stroke-dasharray="3 4"/>`);
+          out.push(`<line x1="${gx}" y1="${panel.top}" x2="${gx}" y2="${panel.top + panel.h}" stroke="#8a7c69" stroke-opacity="0.14" stroke-dasharray="3 4"/>`);
         }
-        out.push(`<line x1="${px}" y1="${y0.toFixed(1)}" x2="${px + pw}" y2="${y0.toFixed(1)}" stroke="#f4f0e6" stroke-opacity="0.6" stroke-width="1"/>`);
+        out.push(`<line x1="${px}" y1="${y0.toFixed(1)}" x2="${px + pw}" y2="${y0.toFixed(1)}" stroke="#686d75" stroke-opacity="0.55" stroke-width="1"/>`);
 
         if (panel.key !== 'd' || state.EI > 0) {
           const lineD = res.pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xm(p.x).toFixed(1)},${ym(panel.val(p)).toFixed(1)}`).join(' ');
           const areaD = `M${xm(res.pts[0].x).toFixed(1)},${y0.toFixed(1)} ` +
             res.pts.map((p) => `L${xm(p.x).toFixed(1)},${ym(panel.val(p)).toFixed(1)}`).join(' ') +
             ` L${xm(res.pts[res.pts.length - 1].x).toFixed(1)},${y0.toFixed(1)} Z`;
-          out.push(`<path d="${areaD}" fill="${panel.color}" fill-opacity="0.22"/>`);
-          out.push(`<path d="${lineD}" fill="none" stroke="${panel.color}" stroke-width="2.3" stroke-linejoin="round"/>`);
+          out.push(`<path d="${areaD}" fill="${panel.fill}" fill-opacity="0.82"/>`);
+          out.push(`<path d="${lineD}" fill="none" stroke="${panel.color}" stroke-width="2.4" stroke-linejoin="round"/>`);
 
           if (panel.key === 'm') {
-            out.push(`<circle cx="${xm(res.xMMax).toFixed(1)}" cy="${ym(res.mMax).toFixed(1)}" r="4.5" fill="#fff6d6" stroke="#e8c468" stroke-width="1.5"/>`);
+            out.push(`<circle cx="${xm(res.xMMax).toFixed(1)}" cy="${ym(res.mMax).toFixed(1)}" r="4.8" fill="#fff" stroke="#c97f61" stroke-width="2.2"/>`);
           } else if (panel.key === 'd') {
-            out.push(`<circle cx="${xm(res.xDMax).toFixed(1)}" cy="${ym(-res.dMax).toFixed(1)}" r="4.5" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5"/>`);
+            out.push(`<circle cx="${xm(res.xDMax).toFixed(1)}" cy="${ym(-res.dMax).toFixed(1)}" r="4.8" fill="#fff" stroke="#5c8d78" stroke-width="2.2"/>`);
           }
         }
 
-        out.push(`<text x="${px - 10}" y="${panel.top + 14}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.78">${maxV.toFixed(1)}</text>`);
-        out.push(`<text x="${px - 10}" y="${y0.toFixed(1)}" dominant-baseline="middle" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.5">0</text>`);
-        out.push(`<text x="${px - 10}" y="${panel.top + panel.h - 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.78">${minV.toFixed(1)}</text>`);
-        out.push(`<text x="${px + 8}" y="${panel.top - 9}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#f4f0e6">${panel.label}</text>`);
+        out.push(`<text x="${px - 10}" y="${panel.top + 14}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#595d65">${maxV.toFixed(1)}</text>`);
+        out.push(`<text x="${px - 10}" y="${y0.toFixed(1)}" dominant-baseline="middle" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#8b9098">0</text>`);
+        out.push(`<text x="${px - 10}" y="${panel.top + panel.h - 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#595d65">${minV.toFixed(1)}</text>`);
+        out.push(`<text x="${px + 8}" y="${panel.top - 9}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#2c3036">${panel.label}</text>`);
       }
 
       for (let i = 0; i <= 6; i++) {
         const xv = (state.L * i) / 6;
-        out.push(`<text x="${xm(xv).toFixed(1)}" y="490" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#f4f0e6" fill-opacity="0.75">${xv.toFixed(1)} m</text>`);
+        out.push(`<text x="${xm(xv).toFixed(1)}" y="490" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#686d75">${xv.toFixed(1)} m</text>`);
       }
 
       // Hover crosshair group
-      out.push(`<line id="crosshair" x1="0" y1="28" x2="0" y2="468" stroke="#f6df9b" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`);
+      out.push(`<line id="crosshair" x1="0" y1="28" x2="0" y2="468" stroke="#c97f61" stroke-opacity="0.7" stroke-width="1.1" stroke-dasharray="3 3" visibility="hidden"/>`);
       svg.innerHTML = out.join('');
     }
 
