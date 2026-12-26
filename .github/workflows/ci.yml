@@ -1,0 +1,36 @@
+name: Beam Toolkit CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile C programs (v1 and v2)
+        run: |
+          gcc -Wall -Wextra -Werror -o beam_v1 main.c
+          gcc -Wall -Wextra -Werror -o beam_v2 v2/beam_v2.c -lm
+
+      - name: Smoke-test v1 and v2 C binaries
+        run: |
+          printf "4\n200\n400\n40\n" | ./beam_v1
+          printf "1\n6\n230\n450\n30\n2\n10\n25000\n1\n" | ./beam_v2
+          test -f beam_stations.csv
+          cat beam_stations.csv
+          printf "2\n4\n250\n450\n20\n3\n8\n25000\n0\n" | ./beam_v2
+
+      - name: Set up Python & verify closed-form beam tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install NumPy and run verification tests
+        run: |
+          python -m pip install --upgrade pip numpy
+          PYTHONPATH=v2 python v2/test_beam_v2.py
