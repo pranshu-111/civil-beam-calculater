@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beam Stress, SFD/BMD &amp; Deflection Calculator — Pranshu Patel</title>
+  <meta name="description" content="Interactive civil engineering beam analyzer for Simply Supported and Cantilever beams. Computes reactions, shear force, bending moment, bending stress, elastic deflection, live SFD/BMD/deflection diagrams, and CSV export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1630;
+      --panel-soft: #0f1f42;
+      --border: rgba(232, 196, 104, 0.2);
+      --border-strong: rgba(232, 196, 104, 0.48);
+      --gold: #e8c468;
+      --gold-soft: #f6df9b;
+      --cyan: #7dd3fc;
+      --coral: #f87171;
+      --emerald: #6ee7b7;
+      --ivory: #f4f0e6;
+      --muted: rgba(244, 240, 230, 0.68);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(23, 52, 104, 0.45), transparent 55%),
+        radial-gradient(ellipse at 90% 100%, rgba(232, 196, 104, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--ivory);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(125, 211, 252, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(125, 211, 252, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 6px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.05;
+    }
+
+    h1 em {
+      color: var(--gold-soft);
+      font-style: italic;
+      font-weight: 500;
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip-link {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ivory);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(11, 22, 48, 0.78);
+      transition: border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+    .chip-link:hover { border-color: var(--gold-soft); color: var(--gold-soft); transform: translateY(-1px); }
+    .chip-link.primary { background: rgba(232, 196, 104, 0.14); border-color: var(--border-strong); color: var(--gold-soft); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(155deg, rgba(12, 24, 52, 0.86), rgba(6, 12, 28, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-card { position: sticky; top: 16px; }
+    @media (max-width: 960px) { .controls-card { position: static; } }
+
+    .section-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--cyan);
+      margin: 0 0 12px;
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .seg-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 9, 20, 0.65);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn.active {
+      background: linear-gradient(135deg, #e0b34c, #f6df9b);
+      color: #050914;
+      border-color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .field-head label { font-size: 12.5px; color: var(--ivory); font-weight: 500; }
+    .field-head input[type="number"] {
+      width: 92px;
+      background: rgba(5, 9, 20, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--gold-soft);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 4px 8px;
+      text-align: right;
+    }
+    .field-head input[type="number"]:focus { outline: none; border-color: var(--gold-soft); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(232, 196, 104, 0.48), rgba(125, 211, 252, 0.3));
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #fff6d6, #e8c468 70%, #b38325);
+      border: 2px solid #050914;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #e8c468;
+      border: 2px solid #050914;
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .preset-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      background: rgba(125, 211, 252, 0.08);
+      color: var(--cyan);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover { background: rgba(125, 211, 252, 0.2); border-color: var(--cyan); }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .action-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 10px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: rgba(232, 196, 104, 0.14);
+      color: var(--gold-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover { background: var(--gold); color: #050914; }
+    .action-btn.secondary { border-color: var(--border); background: rgba(5, 9, 20, 0.7); color: var(--ivory); }
+    .action-btn.secondary:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(125, 211, 252, 0.08); }
+
+    .main-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      background: rgba(5, 9, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .metric .lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .metric .val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--ivory);
+    }
+    .metric .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+    .metric.gold .val { color: var(--gold-soft); }
+    .metric.cyan .val { color: var(--cyan); }
+    .metric.emerald .val { color: var(--emerald); }
+
+    .probe-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(5, 9, 20, 0.6);
+      border: 1px solid rgba(125, 211, 252, 0.2);
+    }
+    .probe-bar strong { color: var(--ivory); }
+
+    svg.plot { width: 100%; height: auto; display: block; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid rgba(232, 196, 104, 0.12);
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--gold); font-weight: 500; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; }
+    tr:hover td { background: rgba(125, 211, 252, 0.05); }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    footer a { color: var(--gold-soft); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 10px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg">
+    <div class="wrap">
+      <header>
+        <div>
+          <p class="eyebrow">Mechanics of Solids &bull; Interactive Lab Tool v2</p>
+          <h1>Beam Stress, <em>SFD / BMD</em> &amp; Deflection</h1>
+        </div>
+        <div class="header-links">
+          <a class="chip-link" href="https://github.com/pranshu-111/civil-beam-calculater" target="_blank" rel="noopener noreferrer">GitHub Source (C + Python)</a>
+          <a class="chip-link primary" href="https://pranshu-patel.pages.dev" target="_blank" rel="noopener noreferrer">Pranshu Patel Portfolio &rarr;</a>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- LEFT CONTROLS -->
+        <aside class="card controls-card">
+          <p class="section-title">01 &bull; Beam Setup</p>
+          <div class="seg-toggle" role="group" aria-label="Beam type">
+            <button type="button" id="btn-ss" class="seg-btn active">Simply Supported</button>
+            <button type="button" id="btn-cant" class="seg-btn">Cantilever</button>
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-L">Span Length L (m)</label><input id="num-L" type="number" min="0.5" max="30" step="0.1" value="6" /></div>
+            <input id="inp-L" type="range" min="1" max="20" step="0.1" value="6" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-P">Point Load P (kN)</label><input id="num-P" type="number" min="0" max="500" step="1" value="30" /></div>
+            <input id="inp-P" type="range" min="0" max="150" step="1" value="30" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-a">Load Position a (m)</label><input id="num-a" type="number" min="0" max="30" step="0.1" value="2" /></div>
+            <input id="inp-a" type="range" min="0" max="6" step="0.1" value="2" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-w">Full-Span UDL w (kN/m)</label><input id="num-w" type="number" min="0" max="200" step="0.5" value="10" /></div>
+            <input id="inp-w" type="range" min="0" max="50" step="0.5" value="10" />
+          </div>
+
+          <p class="section-title" style="margin-top:16px;">02 &bull; Section &amp; Stiffness</p>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-b">Width b (mm)</label><input id="num-b" type="number" min="50" max="1500" step="5" value="230" /></div>
+            <input id="inp-b" type="range" min="100" max="600" step="5" value="230" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-d">Depth d (mm)</label><input id="num-d" type="number" min="50" max="2000" step="5" value="450" /></div>
+            <input id="inp-d" type="range" min="100" max="900" step="5" value="450" />
+          </div>
+
+          <div class="field">
+            <div class="field-head"><label for="inp-EI">Rigidity EI (kN&middot;m&sup2;)</label><input id="num-EI" type="number" min="0" max="500000" step="500" value="25000" /></div>
+            <input id="inp-EI" type="range" min="0" max="100000" step="500" value="25000" />
+          </div>
+
+          <p class="section-title" style="margin-top:16px;margin-bottom:6px;">03 &bull; Textbook Presets</p>
+          <div class="presets">
+            <button type="button" class="preset-btn" data-preset="ss-central">SS Central P</button>
+            <button type="button" class="preset-btn" data-preset="ss-udl">SS Full UDL</button>
+            <button type="button" class="preset-btn" data-preset="ss-comb">SS Combined</button>
+            <button type="button" class="preset-btn" data-preset="cant-tip">Cant. Tip P</button>
+            <button type="button" class="preset-btn" data-preset="cant-comb">Cant. Combined</button>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="btn-csv" class="action-btn">Export CSV</button>
+            <button type="button" id="btn-copy-link" class="action-btn secondary">Copy Share Link</button>
+          </div>
+          <p class="note">Sign convention: V(x) positive upward on left; M(x) positive sagging (negative hogging); deflection &delta;(x) positive downward. Self-weight neglected.</p>
+        </aside>
+
+        <!-- RIGHT VISUALIZATION -->
+        <main class="main-col">
+          <div class="metrics" id="metrics-grid">
+            <div class="metric cyan"><div class="lbl">Reaction R_A</div><div class="val" id="m-ra">—</div><div class="sub" id="m-eq">Total load: —</div></div>
+            <div class="metric cyan"><div class="lbl" id="lbl-rb">Reaction R_B</div><div class="val" id="m-rb">—</div><div class="sub" id="m-rb-sub">Right support</div></div>
+            <div class="metric"><div class="lbl">Max Shear |V|</div><div class="val" id="m-vmax">—</div><div class="sub">Peak shear force</div></div>
+            <div class="metric gold"><div class="lbl">Max Moment M</div><div class="val" id="m-mmax">—</div><div class="sub" id="m-xmax">at x = —</div></div>
+            <div class="metric gold"><div class="lbl">Bending Stress &sigma;</div><div class="val" id="m-sigma">—</div><div class="sub" id="m-z">Z = —</div></div>
+            <div class="metric emerald"><div class="lbl">Max Deflection &delta;</div><div class="val" id="m-dmax">—</div><div class="sub" id="m-xdmax">at x = —</div></div>
+          </div>
+
+          <div class="card">
+            <p class="section-title">Loading Schematic &amp; Live Reactions</p>
+            <svg id="svg-beam" class="plot" viewBox="0 0 860 155" aria-label="Beam loading diagram"></svg>
+          </div>
+
+          <div class="card">
+            <div class="probe-bar" style="margin-bottom:12px;">
+              <span id="probe-status">Hover over any diagram to inspect exact station values</span>
+              <span id="probe-vals"><strong>x:</strong> — &nbsp;|&nbsp; <strong>V:</strong> — &nbsp;|&nbsp; <strong>M:</strong> — &nbsp;|&nbsp; <strong>&delta;:</strong> —</span>
+            </div>
+            <svg id="svg-plots" class="plot" viewBox="0 0 860 510" aria-label="SFD, BMD, and deflection diagrams"></svg>
+          </div>
+
+          <div class="card">
+            <p class="section-title">Station Table (10 Equal Segments)</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>x (m)</th>
+                    <th>V left (kN)</th>
+                    <th>V right (kN)</th>
+                    <th>M (kN&middot;m)</th>
+                    <th>&delta; (mm)</th>
+                  </tr>
+                </thead>
+                <tbody id="station-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+
+      <footer>
+        <span>Built by <a href="https://pranshu-patel.pages.dev" target="_blank" rel="noopener noreferrer">Pranshu Patel</a> &bull; Civil Engineering, GEC Modasa (GTU)</span>
+        <span>Verified against closed-form textbook solutions via <a href="https://github.com/pranshu-111/civil-beam-calculater/actions" target="_blank" rel="noopener noreferrer">GitHub Actions CI</a></span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const PRESETS = {
+      'ss-central': { beamType: 'ss', L: 4, b: 200, d: 400, P: 40, a: 2, w: 0, EI: 20000 },
+      'ss-udl': { beamType: 'ss', L: 6, b: 230, d: 450, P: 0, a: 0, w: 12, EI: 30000 },
+      'ss-comb': { beamType: 'ss', L: 6, b: 230, d: 450, P: 30, a: 2, w: 10, EI: 25000 },
+      'cant-tip': { beamType: 'cantilever', L: 3, b: 200, d: 400, P: 15, a: 3, w: 0, EI: 18000 },
+      'cant-comb': { beamType: 'cantilever', L: 4, b: 250, d: 450, P: 20, a: 3, w: 8, EI: 25000 },
+    };
+
+    const state = { ...PRESETS['ss-comb'] };
+    const fields = ['L', 'P', 'a', 'w', 'b', 'd', 'EI'];
+
+    // Load URL params if shared
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('type') === 'ss' || params.get('type') === 'cantilever') state.beamType = params.get('type');
+    for (const k of fields) {
+      if (params.has(k)) {
+        const v = parseFloat(params.get(k));
+        if (!Number.isNaN(v) && v >= 0) state[k] = v;
+      }
+    }
+    state.L = Math.max(0.5, state.L);
+    state.b = Math.max(50, state.b);
+    state.d = Math.max(50, state.d);
+    state.a = Math.min(state.L, Math.max(0, state.a));
+
+    function syncInputs() {
+      document.getElementById('btn-ss').classList.toggle('active', state.beamType === 'ss');
+      document.getElementById('btn-cant').classList.toggle('active', state.beamType === 'cantilever');
+      const aRange = document.getElementById('inp-a');
+      const aNum = document.getElementById('num-a');
+      aRange.max = String(state.L);
+      aNum.max = String(state.L);
+      if (state.a > state.L) state.a = state.L;
+      for (const k of fields) {
+        document.getElementById(`inp-${k}`).value = String(state[k]);
+        document.getElementById(`num-${k}`).value = String(state[k]);
+      }
+    }
+
+    function solve() {
+      const { beamType, L, b, d, P, a, w, EI } = state;
+      const total = P + w * L;
+      const ra = beamType === 'ss' ? (P * (L - a)) / L + 0.5 * w * L : total;
+      const rb = beamType === 'ss' ? total - ra : 0;
+      const ma = beamType === 'ss' ? 0 : -(P * a + 0.5 * w * L * L);
+
+      const shear = (x, includeJump) => {
+        let v = ra - w * x;
+        if (P > 0 && (includeJump ? x >= a : x > a)) v -= P;
+        return v;
+      };
+      const moment = (x) => {
+        let m = ma + ra * x - 0.5 * w * x * x;
+        if (P > 0 && x > a) m -= P * (x - a);
+        return m;
+      };
+      const deflMm = (x) => {
+        if (EI <= 0) return 0;
+        let dw = 0, dp = 0;
+        if (beamType === 'ss') {
+          dw = ((w * x) / (24 * EI)) * (L ** 3 - 2 * L * x * x + x ** 3);
+          if (P > 0 && a > 0 && a < L) {
+            const bd = L - a;
+            if (x <= a) dp = ((P * bd * x) / (6 * L * EI)) * (L * L - bd * bd - x * x);
+            else {
+              const rx = L - x;
+              dp = ((P * a * rx) / (6 * L * EI)) * (L * L - a * a - rx * rx);
+            }
+          }
+        } else {
+          dw = ((w * x * x) / (24 * EI)) * (6 * L * L - 4 * L * x + x * x);
+          if (P > 0 && a > 0) {
+            if (x <= a) dp = ((P * x * x) / (6 * EI)) * (3 * a - x);
+            else dp = ((P * a * a) / (6 * EI)) * (3 * x - a);
+          }
+        }
+        return (dw + dp) * 1000;
+      };
+
+      const pts = [];
+      const N = 240;
+      for (let i = 0; i <= N; i++) {
+        const x = (L * i) / N;
+        pts.push({ x, v: shear(x, true), m: moment(x), d: deflMm(x) });
+      }
+      if (P > 0 && a > 0 && a < L) {
+        const lp = pts.filter((p) => p.x < a);
+        const rp = pts.filter((p) => p.x > a);
+        pts.length = 0;
+        pts.push(...lp, { x: a, v: shear(a, false), m: moment(a), d: deflMm(a) }, { x: a, v: shear(a, true), m: moment(a), d: deflMm(a) }, ...rp);
+      }
+
+      let mMax = 0, xMMax = 0, dMax = 0, xDMax = 0;
+      const checkM = (x) => {
+        if (x < 0 || x > L) return;
+        const m = moment(x);
+        if (Math.abs(m) > Math.abs(mMax)) { mMax = m; xMMax = x; }
+      };
+      checkM(0); checkM(L); checkM(a);
+      if (beamType === 'ss' && w > 1e-12) {
+        const x1 = ra / w;
+        const x2 = (ra - P) / w;
+        if (x1 >= 0 && x1 <= a) checkM(x1);
+        if (x2 >= a && x2 <= L) checkM(x2);
+      }
+      for (const p of pts) {
+        if (Math.abs(p.d) > Math.abs(dMax)) { dMax = p.d; xDMax = p.x; }
+      }
+
+      const vMax = beamType === 'ss' ? (Math.abs(ra) >= Math.abs(rb) ? ra : -rb) : ra;
+      const Z = (b * d * d) / 6;
+      const sigma = (Math.abs(mMax) * 1e6) / Z;
+      return { ra, rb, ma, total, vMax, mMax, xMMax, dMax, xDMax, Z, sigma, pts, shear, moment, deflMm };
+    }
+
+    function renderSchematic(res) {
+      const svg = document.getElementById('svg-beam');
+      const px = 86, pw = 688, by = 92;
+      const xm = (x) => px + (x / state.L) * pw;
+      const parts = [];
+
+      // UDL arrows
+      if (state.w > 0) {
+        const n = 14;
+        parts.push(`<line x1="${px}" y1="36" x2="${px + pw}" y2="36" stroke="#7dd3fc" stroke-width="2"/>`);
+        for (let i = 0; i <= n; i++) {
+          const ax = px + (pw * i) / n;
+          parts.push(`<line x1="${ax}" y1="36" x2="${ax}" y2="${by - 10}" stroke="#7dd3fc" stroke-width="1.3"/>`);
+          parts.push(`<polygon points="${ax},${by - 7} ${ax - 3.5},${by - 14} ${ax + 3.5},${by - 14}" fill="#7dd3fc"/>`);
+        }
+        parts.push(`<text x="${px + pw / 2}" y="25" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7dd3fc">w = ${state.w} kN/m</text>`);
+      }
+
+      // Beam body
+      parts.push(`<rect x="${px}" y="${by - 6}" width="${pw}" height="12" rx="3" fill="#1b3463" stroke="#e8c468" stroke-width="1.6"/>`);
+
+      // Point load arrow
+      if (state.P > 0) {
+        const ax = xm(state.a);
+        parts.push(`<line x1="${ax}" y1="18" x2="${ax}" y2="${by - 12}" stroke="#f6df9b" stroke-width="3"/>`);
+        parts.push(`<polygon points="${ax},${by - 6} ${ax - 6},${by - 19} ${ax + 6},${by - 19}" fill="#f6df9b"/>`);
+        parts.push(`<text x="${ax}" y="13" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#f6df9b">P = ${state.P} kN @ ${state.a} m</text>`);
+      }
+
+      // Supports
+      if (state.beamType === 'ss') {
+        // Pin at A
+        parts.push(`<polygon points="${px},${by + 6} ${px - 14},${by + 28} ${px + 14},${by + 28}" fill="#0f1f42" stroke="#e8c468" stroke-width="1.5"/>`);
+        parts.push(`<line x1="${px - 20}" y1="${by + 28}" x2="${px + 20}" y2="${by + 28}" stroke="#e8c468" stroke-width="1.5"/>`);
+        // Roller at B
+        const rx = px + pw;
+        parts.push(`<polygon points="${rx},${by + 6} ${rx - 14},${by + 24} ${rx + 14},${by + 24}" fill="#0f1f42" stroke="#e8c468" stroke-width="1.5"/>`);
+        parts.push(`<circle cx="${rx - 7}" cy="${by + 28}" r="3.5" fill="none" stroke="#e8c468" stroke-width="1.3"/>`);
+        parts.push(`<circle cx="${rx + 7}" cy="${by + 28}" r="3.5" fill="none" stroke="#e8c468" stroke-width="1.3"/>`);
+        parts.push(`<line x1="${rx - 20}" y1="${by + 33}" x2="${rx + 20}" y2="${by + 33}" stroke="#e8c468" stroke-width="1.5"/>`);
+        parts.push(`<text x="${px}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
+        parts.push(`<text x="${rx}" y="${by + 48}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_B = ${res.rb.toFixed(2)} kN &uarr;</text>`);
+      } else {
+        // Fixed wall at A
+        parts.push(`<rect x="${px - 18}" y="${by - 34}" width="18" height="68" fill="#162952" stroke="#e8c468" stroke-width="1.5"/>`);
+        for (let i = 0; i < 7; i++) {
+          const hy = by - 30 + i * 10;
+          parts.push(`<line x1="${px - 28}" y1="${hy + 6}" x2="${px - 18}" y2="${hy}" stroke="#e8c468" stroke-opacity="0.7" stroke-width="1.2"/>`);
+        }
+        parts.push(`<text x="${px + 28}" y="${by + 34}" font-family="JetBrains Mono, monospace" font-size="11" fill="#6ee7b7">R_A = ${res.ra.toFixed(2)} kN &uarr;</text>`);
+        parts.push(`<text x="${px + 28}" y="${by + 50}" font-family="JetBrains Mono, monospace" font-size="11" fill="#f6df9b">M_A = ${res.ma.toFixed(2)} kN&middot;m (hogging)</text>`);
+      }
+
+      // Span dimension
+      parts.push(`<line x1="${px}" y1="${by + 56}" x2="${px + pw}" y2="${by + 56}" stroke="#f4f0e6" stroke-opacity="0.35" stroke-dasharray="3 3"/>`);
+      parts.push(`<text x="${px + pw / 2}" y="${by + 53}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#f4f0e6">L = ${state.L} m</text>`);
+
+      svg.innerHTML = parts.join('');
+    }
+
+    let lastRes = null;
+
+    function renderPlots(res) {
+      lastRes = res;
+      const svg = document.getElementById('svg-plots');
+      const px = 72, pw = 762;
+      const xm = (x) => px + (x / state.L) * pw;
+
+      const panels = [
+        { key: 'v', top: 28, h: 126, label: 'Shear Force Diagram — V(x) (kN)', color: '#7dd3fc', val: (p) => p.v },
+        { key: 'm', top: 192, h: 126, label: 'Bending Moment Diagram — M(x) (kN·m)', color: '#e8c468', val: (p) => p.m },
+        { key: 'd', top: 356, h: 112, label: state.EI > 0 ? 'Elastic Deflection Curve — δ(x) (mm)' : 'Elastic Deflection Curve (set EI > 0 to plot)', color: '#6ee7b7', val: (p) => -p.d },
+      ];
+
+      const out = [];
+      for (const panel of panels) {
+        const vals = res.pts.map(panel.val);
+        const minV = Math.min(0, ...vals);
+        const maxV = Math.max(0, ...vals);
+        const span = Math.max(1e-6, maxV - minV);
+        const pad = span * 0.16;
+        const lo = minV - (minV < 0 ? pad : span * 0.08);
+        const hi = maxV + (maxV > 0 ? pad : span * 0.08);
+        const ym = (v) => panel.top + ((hi - v) / (hi - lo)) * panel.h;
+        const y0 = ym(0);
+
+        out.push(`<rect x="${px}" y="${panel.top}" width="${pw}" height="${panel.h}" rx="8" fill="#0d1c3d" stroke="#e8c468" stroke-opacity="0.28"/>`);
+        for (let i = 1; i < 6; i++) {
+          const gx = px + (pw * i) / 6;
+          out.push(`<line x1="${gx}" y1="${panel.top}" x2="${gx}" y2="${panel.top + panel.h}" stroke="#7dd3fc" stroke-opacity="0.11" stroke-dasharray="3 4"/>`);
+        }
+        out.push(`<line x1="${px}" y1="${y0.toFixed(1)}" x2="${px + pw}" y2="${y0.toFixed(1)}" stroke="#f4f0e6" stroke-opacity="0.6" stroke-width="1"/>`);
+
+        if (panel.key !== 'd' || state.EI > 0) {
+          const lineD = res.pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xm(p.x).toFixed(1)},${ym(panel.val(p)).toFixed(1)}`).join(' ');
+          const areaD = `M${xm(res.pts[0].x).toFixed(1)},${y0.toFixed(1)} ` +
+            res.pts.map((p) => `L${xm(p.x).toFixed(1)},${ym(panel.val(p)).toFixed(1)}`).join(' ') +
+            ` L${xm(res.pts[res.pts.length - 1].x).toFixed(1)},${y0.toFixed(1)} Z`;
+          out.push(`<path d="${areaD}" fill="${panel.color}" fill-opacity="0.22"/>`);
+          out.push(`<path d="${lineD}" fill="none" stroke="${panel.color}" stroke-width="2.3" stroke-linejoin="round"/>`);
+
+          if (panel.key === 'm') {
+            out.push(`<circle cx="${xm(res.xMMax).toFixed(1)}" cy="${ym(res.mMax).toFixed(1)}" r="4.5" fill="#fff6d6" stroke="#e8c468" stroke-width="1.5"/>`);
+          } else if (panel.key === 'd') {
+            out.push(`<circle cx="${xm(res.xDMax).toFixed(1)}" cy="${ym(-res.dMax).toFixed(1)}" r="4.5" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5"/>`);
+          }
+        }
+
+        out.push(`<text x="${px - 10}" y="${panel.top + 14}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.78">${maxV.toFixed(1)}</text>`);
+        out.push(`<text x="${px - 10}" y="${y0.toFixed(1)}" dominant-baseline="middle" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.5">0</text>`);
+        out.push(`<text x="${px - 10}" y="${panel.top + panel.h - 4}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#f4f0e6" fill-opacity="0.78">${minV.toFixed(1)}</text>`);
+        out.push(`<text x="${px + 8}" y="${panel.top - 9}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="#f4f0e6">${panel.label}</text>`);
+      }
+
+      for (let i = 0; i <= 6; i++) {
+        const xv = (state.L * i) / 6;
+        out.push(`<text x="${xm(xv).toFixed(1)}" y="490" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#f4f0e6" fill-opacity="0.75">${xv.toFixed(1)} m</text>`);
+      }
+
+      // Hover crosshair group
+      out.push(`<line id="crosshair" x1="0" y1="28" x2="0" y2="468" stroke="#f6df9b" stroke-opacity="0.65" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`);
+      svg.innerHTML = out.join('');
+    }
+
+    function updateAll() {
+      const res = solve();
+      document.getElementById('m-ra').textContent = `${res.ra.toFixed(2)} kN`;
+      document.getElementById('m-eq').textContent = `Total load: ${res.total.toFixed(2)} kN`;
+      if (state.beamType === 'ss') {
+        document.getElementById('lbl-rb').textContent = 'Reaction R_B';
+        document.getElementById('m-rb').textContent = `${res.rb.toFixed(2)} kN`;
+        document.getElementById('m-rb-sub').textContent = `R_A+R_B = ${(res.ra + res.rb).toFixed(2)} kN`;
+      } else {
+        document.getElementById('lbl-rb').textContent = 'Moment M_A';
+        document.getElementById('m-rb').textContent = `${res.ma.toFixed(2)} kN·m`;
+        document.getElementById('m-rb-sub').textContent = 'Fixed end (hogging)';
+      }
+      document.getElementById('m-vmax').textContent = `${Math.abs(res.vMax).toFixed(2)} kN`;
+      document.getElementById('m-mmax').textContent = `${res.mMax.toFixed(2)} kN·m`;
+      document.getElementById('m-xmax').textContent = `at x = ${res.xMMax.toFixed(2)} m`;
+      document.getElementById('m-sigma').textContent = `${res.sigma.toFixed(2)} MPa`;
+      document.getElementById('m-z').textContent = `Z = ${(res.Z / 1e6).toFixed(2)}×10⁶ mm³`;
+      if (state.EI > 0) {
+        document.getElementById('m-dmax').textContent = `${res.dMax.toFixed(2)} mm`;
+        document.getElementById('m-xdmax').textContent = `at x = ${res.xDMax.toFixed(2)} m`;
+      } else {
+        document.getElementById('m-dmax').textContent = '—';
+        document.getElementById('m-xdmax').textContent = 'Set EI > 0';
+      }
+
+      renderSchematic(res);
+      renderPlots(res);
+
+      // Station table
+      const tbody = document.getElementById('station-tbody');
+      const rows = [];
+      for (let i = 0; i <= 10; i++) {
+        const x = (state.L * i) / 10;
+        const vl = res.shear(x, false);
+        const vr = res.shear(x, true);
+        const mx = res.moment(x);
+        const dm = res.deflMm(x);
+        rows.push(`<tr><td>${x.toFixed(2)}</td><td>${vl.toFixed(2)}</td><td>${vr.toFixed(2)}</td><td>${mx.toFixed(2)}</td><td>${state.EI > 0 ? dm.toFixed(3) : '—'}</td></tr>`);
+      }
+      tbody.innerHTML = rows.join('');
+    }
+
+    // Wire inputs
+    for (const k of fields) {
+      const rEl = document.getElementById(`inp-${k}`);
+      const nEl = document.getElementById(`num-${k}`);
+      const apply = (val) => {
+        let v = parseFloat(val);
+        if (Number.isNaN(v)) return;
+        if (k === 'L') { v = Math.max(0.5, v); state.L = v; if (state.a > state.L) state.a = state.L; }
+        else if (k === 'a') { v = Math.min(state.L, Math.max(0, v)); state.a = v; }
+        else if (k === 'b' || k === 'd') { state[k] = Math.max(50, v); }
+        else { state[k] = Math.max(0, v); }
+        syncInputs();
+        updateAll();
+      };
+      rEl.addEventListener('input', (e) => apply(e.target.value));
+      nEl.addEventListener('input', (e) => apply(e.target.value));
+    }
+
+    document.getElementById('btn-ss').addEventListener('click', () => { state.beamType = 'ss'; syncInputs(); updateAll(); });
+    document.getElementById('btn-cant').addEventListener('click', () => { state.beamType = 'cantilever'; syncInputs(); updateAll(); });
+
+    document.querySelectorAll('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Object.assign(state, PRESETS[btn.dataset.preset]);
+        syncInputs();
+        updateAll();
+      });
+    });
+
+    // Hover probe on SVG plots
+    const plotsSvg = document.getElementById('svg-plots');
+    plotsSvg.addEventListener('pointermove', (e) => {
+      if (!lastRes) return;
+      const rect = plotsSvg.getBoundingClientRect();
+      const svgX = ((e.clientX - rect.left) / rect.width) * 860;
+      const px = 72, pw = 762;
+      if (svgX < px || svgX > px + pw) return;
+      const x = ((svgX - px) / pw) * state.L;
+      const v = lastRes.shear(x, true);
+      const m = lastRes.moment(x);
+      const d = lastRes.deflMm(x);
+      const ch = document.getElementById('crosshair');
+      if (ch) { ch.setAttribute('x1', svgX.toFixed(1)); ch.setAttribute('x2', svgX.toFixed(1)); ch.setAttribute('visibility', 'visible'); }
+      document.getElementById('probe-status').textContent = 'Live station readout:';
+      document.getElementById('probe-vals').innerHTML =
+        `<strong>x:</strong> ${x.toFixed(2)} m &nbsp;|&nbsp; <strong>V:</strong> ${v.toFixed(2)} kN &nbsp;|&nbsp; <strong>M:</strong> ${m.toFixed(2)} kN&middot;m &nbsp;|&nbsp; <strong>&delta;:</strong> ${state.EI > 0 ? d.toFixed(3) + ' mm' : '—'}`;
+    });
+    plotsSvg.addEventListener('pointerleave', () => {
+      const ch = document.getElementById('crosshair');
+      if (ch) ch.setAttribute('visibility', 'hidden');
+    });
+
+    // CSV Export
+    document.getElementById('btn-csv').addEventListener('click', () => {
+      const res = solve();
+      const lines = ['x_m,V_left_kN,V_right_kN,M_kNm,deflection_mm'];
+      for (let i = 0; i <= 20; i++) {
+        const x = (state.L * i) / 20;
+        lines.push(`${x.toFixed(4)},${res.shear(x, false).toFixed(4)},${res.shear(x, true).toFixed(4)},${res.moment(x).toFixed(4)},${res.deflMm(x).toFixed(5)}`);
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `beam_${state.beamType}_stations.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Copy Shareable Link
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      const q = new URLSearchParams({ type: state.beamType });
+      for (const k of fields) q.set(k, String(state[k]));
+      const url = `${window.location.origin}${window.location.pathname}?${q.toString()}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        const btn = document.getElementById('btn-copy-link');
+        btn.textContent = 'Link Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Share Link'; }, 1600);
+      } catch {
+        prompt('Copy shareable link:', url);
+      }
+    });
+
+    syncInputs();
+    updateAll();
+  </script>
+</body>
+</html>
