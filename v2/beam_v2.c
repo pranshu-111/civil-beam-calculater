@@ -11,6 +11,11 @@
  * Supported Loading (combinable):
  *   - Point load P (kN) at distance a (m) from Left End A (0 <= a <= L)
  *   - Full-span Uniformly Distributed Load w (kN/m)
+ *   - Full-span Uniformly Distributed External Moment m0 (kN-m/m, CW positive)
+ *
+ * Equilibrium:
+ *   - dV/dx = -w
+ *   - dM/dx = V(x) + m0   (Note: dM/dx != V when m0 != 0!)
  *
  * Optional:
  *   - Flexural rigidity EI (kN-m^2) for exact elastic deflection (mm)
@@ -30,6 +35,7 @@ typedef struct {
     double point_load;  /* Point load P (kN) */
     double load_pos;    /* Distance a from left end A (m) */
     double udl;         /* Full-span UDL w (kN/m) */
+    double dist_moment; /* Full-span external moment m0 (kN-m/m, CW positive) */
     double ei;          /* Optional flexural rigidity EI (kN-m^2), 0 to skip */
 } BeamV2;
 
@@ -44,13 +50,15 @@ static Reactions compute_reactions(const BeamV2 *b) {
     Reactions r = {0};
     r.total_load = b->point_load + b->udl * b->length;
     if (b->beam_type == 1) {
-        r.ra = b->point_load * (b->length - b->load_pos) / b->length + 0.5 * b->udl * b->length;
+        r.ra = b->point_load * (b->length - b->load_pos) / b->length +
+               0.5 * b->udl * b->length - b->dist_moment;
         r.rb = r.total_load - r.ra;
         r.ma = 0.0;
     } else {
         r.ra = r.total_load;
         r.rb = 0.0;
-        r.ma = -(b->point_load * b->load_pos + 0.5 * b->udl * b->length * b->length);
+        r.ma = -(b->point_load * b->load_pos + 0.5 * b->udl * b->length * b->length +
+                 b->dist_moment * b->length);
     }
     return r;
 }
@@ -66,7 +74,8 @@ static double shear_at(const BeamV2 *b, const Reactions *r, double x, int includ
 }
 
 static double moment_at(const BeamV2 *b, const Reactions *r, double x) {
-    double m = r->ma + r->ra * x - 0.5 * b->udl * x * x;
+    /* Equilibrium: dM/dx = V(x) + m0 */
+    double m = r->ma + (r->ra + b->dist_moment) * x - 0.5 * b->udl * x * x;
     if (b->point_load > 0.0 && x > b->load_pos) {
         m -= b->point_load * (x - b->load_pos);
     }
@@ -79,6 +88,7 @@ static double deflection_mm_at(const BeamV2 *b, double x) {
     double a = b->load_pos;
     double d_w = 0.0;
     double d_p = 0.0;
+    double d_m = 0.0;
 
     if (b->beam_type == 1) {
         /* Simply supported superposition */
@@ -94,6 +104,8 @@ static double deflection_mm_at(const BeamV2 *b, double x) {
                       (L * L - a * a - rx * rx);
             }
         }
+        /* Uniform external moment on SS beam yields M_m0(x) = 0 => delta_m0 = 0 */
+        d_m = 0.0;
     } else {
         /* Cantilever fixed at x = 0 */
         d_w = (b->udl * x * x / (24.0 * b->ei)) * (6.0 * L * L - 4.0 * L * x + x * x);
@@ -104,8 +116,10 @@ static double deflection_mm_at(const BeamV2 *b, double x) {
                 d_p = (b->point_load * a * a / (6.0 * b->ei)) * (3.0 * x - a);
             }
         }
+        /* Cantilever under CW m0: M = -m0(L-x), delta = m0*x^2*(3L-x)/(6*EI) */
+        d_m = (b->dist_moment * x * x / (6.0 * b->ei)) * (3.0 * L - x);
     }
-    return (d_w + d_p) * 1000.0;
+    return (d_w + d_p + d_m) * 1000.0;
 }
 
 static void check_moment_candidate(const BeamV2 *b, const Reactions *r, double x,
@@ -129,8 +143,9 @@ static void analyze_beam(const BeamV2 *b, int export_csv) {
     check_moment_candidate(b, &r, b->load_pos, &m_max, &x_m_max);
 
     if (b->beam_type == 1 && b->udl > 1e-12) {
-        double x1 = r.ra / b->udl;
-        double x2 = (r.ra - b->point_load) / b->udl;
+        double ra_eff = r.ra + b->dist_moment;
+        double x1 = ra_eff / b->udl;
+        double x2 = (ra_eff - b->point_load) / b->udl;
         if (x1 >= 0.0 && x1 <= b->load_pos) check_moment_candidate(b, &r, x1, &m_max, &x_m_max);
         if (x2 >= b->load_pos && x2 <= b->length) check_moment_candidate(b, &r, x2, &m_max, &x_m_max);
     }
@@ -274,6 +289,11 @@ int main(void) {
     if (scanf("%lf", &beam.udl) != 1 || beam.udl < 0.0) {
         printf("Invalid input. UDL cannot be negative.\n");
         return 1;
+    }
+
+    printf("Enter full-span distributed moment m0 (kN-m/m, CW +, 0 if none): ");
+    if (scanf("%lf", &beam.dist_moment) != 1) {
+        beam.dist_moment = 0.0;
     }
 
     printf("Enter flexural rigidity EI (kN-m^2, 0 to skip deflection): ");
