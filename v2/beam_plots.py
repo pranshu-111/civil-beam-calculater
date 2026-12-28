@@ -30,6 +30,7 @@ def solve_beam(
     w: float,
     beam_type: str = "ss",
     EI: float = 0.0,
+    m0: float = 0.0,
 ) -> dict:
     if beam_type not in ("ss", "cantilever"):
         raise ValueError("beam_type must be 'ss' or 'cantilever'.")
@@ -44,13 +45,13 @@ def solve_beam(
 
     total_load = P + w * L
     if beam_type == "ss":
-        ra = P * (L - a) / L + 0.5 * w * L
+        ra = P * (L - a) / L + 0.5 * w * L - m0
         rb = total_load - ra
         ma = 0.0
     else:
         ra = total_load
         rb = 0.0
-        ma = -(P * a + 0.5 * w * L**2)
+        ma = -(P * a + 0.5 * w * L**2 + m0 * L)
 
     # Dense grid capturing exact shear jump at x = a
     left = np.linspace(0.0, a, 300, endpoint=False) if a > 0 else np.array([])
@@ -58,7 +59,8 @@ def solve_beam(
     x = np.concatenate([left, np.array([a]) if P > 0 and 0 < a < L else np.array([]), right])
 
     V = ra - w * x
-    M = ma + ra * x - 0.5 * w * x**2
+    # Equilibrium: dM/dx = V(x) + m0
+    M = ma + (ra + m0) * x - 0.5 * w * x**2
 
     jump_mask = x > a
     if P > 0 and 0 < a < L:
@@ -88,6 +90,7 @@ def solve_beam(
                     (P * b_dist * x / (6.0 * L * EI)) * (L**2 - b_dist**2 - x**2),
                     (P * a * rx / (6.0 * L * EI)) * (L**2 - a**2 - rx**2),
                 )
+            d_m = np.zeros_like(x)
         else:
             d_w = (w * x**2 / (24.0 * EI)) * (6.0 * L**2 - 4.0 * L * x + x**2)
             d_p = np.zeros_like(x)
@@ -98,7 +101,8 @@ def solve_beam(
                     (P * x**2 / (6.0 * EI)) * (3.0 * a - x),
                     (P * a**2 / (6.0 * EI)) * (3.0 * x - a),
                 )
-        delta_mm = (d_w + d_p) * 1000.0
+            d_m = (m0 * x**2 / (6.0 * EI)) * (3.0 * L - x)
+        delta_mm = (d_w + d_p + d_m) * 1000.0
         idx_d = int(np.argmax(np.abs(delta_mm)))
         d_max_mm = float(delta_mm[idx_d])
         x_d_max = float(x[idx_d])
@@ -226,13 +230,14 @@ def main():
     parser.add_argument("--P", type=float, default=30.0, help="Point load P (kN)")
     parser.add_argument("--a", type=float, default=2.0, help="Point load position a from left end A (m)")
     parser.add_argument("--w", type=float, default=10.0, help="Full-span UDL w (kN/m)")
+    parser.add_argument("--m0", type=float, default=0.0, help="Full-span distributed external moment m0 (kN·m/m, CW +)")
     parser.add_argument("--EI", type=float, default=0.0, help="Optional flexural rigidity EI (kN·m²)")
     parser.add_argument("--csv", type=str, default=None, help="Optional CSV output path")
     parser.add_argument("--save", type=str, default=None, help="Optional PNG output path")
     parser.add_argument("--no-plot", action="store_true", help="Print numeric results without opening a plot")
     args = parser.parse_args()
 
-    res = solve_beam(args.L, args.b, args.d, args.P, args.a, args.w, args.beam_type, args.EI)
+    res = solve_beam(args.L, args.b, args.d, args.P, args.a, args.w, args.beam_type, args.EI, args.m0)
     print(f"Type = {args.beam_type} | R_A = {res['ra']:.2f} kN | R_B = {res['rb']:.2f} kN | M_A = {res['ma']:.2f} kN·m")
     print(f"|V_max| = {abs(res['v_max']):.2f} kN | M_max = {res['m_max']:.2f} kN·m @ x = {res['x_m_max']:.2f} m")
     print(f"Z = {res['Z']:,.2f} mm^3 | σ_max = {res['sigma_max']:.2f} MPa")
