@@ -20,10 +20,11 @@ jobs:
       - name: Smoke-test v1 and v2 C binaries
         run: |
           printf "4\n200\n400\n40\n" | ./beam_v1
-          printf "1\n6\n230\n450\n30\n2\n10\n25000\n1\n" | ./beam_v2
+          printf "1\n6\n230\n450\n30\n2\n10\n0\n25000\n1\n" | ./beam_v2
           test -f beam_stations.csv
           cat beam_stations.csv
-          printf "2\n4\n250\n450\n20\n3\n8\n25000\n0\n" | ./beam_v2
+          printf "1\n6\n230\n450\n0\n0\n10\n25000\n0\n" | ./beam_v2
+          printf "2\n4\n250\n450\n0\n0\n10\n25000\n0\n" | ./beam_v2
 
       - name: Set up Python & verify closed-form beam tests
         uses: actions/setup-python@v5
