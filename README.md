@@ -7,7 +7,7 @@
 
 A civil engineering CLI, plotter & **interactive web app** built across **Semester 1 & Semester 2 (Mechanics of Solids)** at **GEC Modasa (GTU)**.
 
-- **Web App (`web/index.html`)** — Live interactive Simply Supported & Cantilever beam calculator with real-time sliders, free-body schematic, hover-probe SFD/BMD/deflection diagrams, 5 textbook presets, CSV export, and shareable links.
+- **Web App (`web/index.html`)** — Live interactive Simply Supported & Cantilever beam calculator with real-time sliders, **distributed external moment `m₀`**, free-body schematic, hover-probe SFD/BMD/deflection diagrams, 7 textbook presets, CSV export, and shareable links.
 
 - **v1 (`main.c`)** — Lightweight C CLI for a simply supported rectangular beam with a central point load (`M = PL/4`, `Z = bd²/6`, `σ = M/Z`).
 - **v2 (`v2/beam_v2.c`)** — Full **Simply Supported & Cantilever** analyzer in C supporting eccentric point load (`P` at `a`), full-span UDL (`w`), combined loading (`P + w`), exact `M_max`, bending stress, **elastic deflection `δ(x)`** (optional `EI`), 10-segment station table, and **CSV export (`beam_stations.csv`)**.
@@ -28,12 +28,15 @@ A civil engineering CLI, plotter & **interactive web app** built across **Semest
 
 ## Core Formulas & Sign Convention
 
-- **Shear Force `V(x)`** *(positive upward on left)* · **Bending Moment `M(x)`** *(positive sagging)* · **Deflection `δ(x)`** *(positive downward)*
+- **Shear Force `V(x)`** *(positive upward on left)* · **Bending Moment `M(x)`** *(positive sagging)* · **Distributed External Moment `m₀`** *(positive clockwise, `kN·m/m`)* · **Deflection `δ(x)`** *(positive downward)*
+- **Equilibrium:** `dV/dx = −w`, **`dM/dx = V(x) + m₀`** *(shear is NOT the sole derivative of moment when `m₀ ≠ 0`!)*
 - **Simply Supported:**
-  - `R_A = P(L − a)/L + wL/2`, `R_B = P·a/L + wL/2`
+  - `R_A = P(L − a)/L + wL/2 − m₀`, `R_B = P·a/L + wL/2 + m₀`
+  - Uniform `m₀` along full span gives **constant shear `V = −m₀`, identically zero bending moment `M(x) ≡ 0`, and zero deflection `δ(x) ≡ 0`** (pure reaction couple balances `m₀L`!)
   - `δ_w(x) = (wx / 24EI)(L³ − 2Lx² + x³)` + eccentric point-load superposition
 - **Cantilever (fixed at `x = 0`):**
-  - `R_A = P + wL`, `M_A = −(P·a + wL²/2)`
+  - `R_A = P + wL`, `M_A = −(P·a + wL²/2 + m₀L)`
+  - Uniform `m₀` along full span gives **zero shear `V(x) ≡ 0`, linear hogging moment `M(x) = −m₀(L − x)`, and `δ_m0(x) = (m₀x² / 6EI)(3L − x)`** (`δ_tip = m₀L³ / 3EI`)
   - `δ_w(x) = (wx² / 24EI)(6L² − 4Lx + x²)` + point-load superposition
 - **Section Modulus & Bending Stress:**
   - `Z = (b × d²) / 6` (`mm³`), `σ_max = (|M_max| × 10⁶) / Z` (`MPa`)
