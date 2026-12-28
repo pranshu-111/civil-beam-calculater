@@ -54,10 +54,34 @@ def test_cantilever_full_udl_plus_eccentric_point():
     approx(res["d_max_mm"], 21.04, tol=5e-3, label="delta_tip")
 
 
+def test_ss_distributed_external_moment():
+    # Prof. Eric M. Hernandez's test case: uniform CW m0 along full span of SS beam
+    # dM/dx = V(x) + m0 => R_A = -m0, R_B = +m0, V(x) = -m0, M(x) == 0, delta(x) == 0!
+    res = solve_beam(L=6.0, b_mm=230.0, d_mm=450.0, P=0.0, a=0.0, w=0.0, beam_type="ss", EI=25000.0, m0=10.0)
+    approx(res["ra"], -10.0, label="R_A")
+    approx(res["rb"], 10.0, label="R_B")
+    approx(res["v_max"], -10.0, label="V_max")
+    approx(res["m_max"], 0.0, label="M_max == 0")
+    approx(res["sigma_max"], 0.0, label="sigma_max == 0")
+    approx(res["d_max_mm"], 0.0, label="delta_max == 0")
+
+
+def test_cantilever_distributed_external_moment():
+    # Cantilever fixed at x = 0 under uniform CW m0:
+    # R_A = 0, V(x) == 0, M(x) = -m0(L-x), delta_tip = m0*L^3 / (3*EI)
+    res = solve_beam(L=4.0, b_mm=250.0, d_mm=450.0, P=0.0, a=0.0, w=0.0, beam_type="cantilever", EI=25000.0, m0=10.0)
+    approx(res["ra"], 0.0, label="R_A")
+    approx(res["ma"], -40.0, label="M_A")
+    approx(res["m_max"], -40.0, label="M_max")
+    approx(res["d_max_mm"], (10.0 * 4.0**3 / (3.0 * 25000.0)) * 1000.0, tol=5e-3, label="delta_tip")
+
+
 if __name__ == "__main__":
     test_ss_central_point_load()
     test_ss_full_udl()
     test_ss_combined_load()
     test_cantilever_tip_point_load()
     test_cantilever_full_udl_plus_eccentric_point()
-    print("All 5 textbook beam verification tests passed.")
+    test_ss_distributed_external_moment()
+    test_cantilever_distributed_external_moment()
+    print("All 7 textbook beam verification tests passed.")
